@@ -20,7 +20,7 @@ The connection string is in `src/TixHub.Api/appsettings.json`. The default is `D
 | File | What it answers |
 |---|---|
 | `decisions.md` | Why the system is designed this way: options, choice, reason and cost |
-| `docs/api.md` | How to use each endpoint: who can call it, what to send and what comes back |
+| `api.md` | How to use each endpoint: who can call it, what to send and what comes back |
 | `requests.http` | Ready requests to try the system, one for each user story |
 
 To use `requests.http`: start the API, open the file in VS Code with the REST Client extension, and click **Send Request** from top to bottom. Tokens and ids pass from one request to the next.
