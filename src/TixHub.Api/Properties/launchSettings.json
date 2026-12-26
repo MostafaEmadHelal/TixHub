@@ -1,0 +1,13 @@
+{
+  "profiles": {
+    "TixHub.Api": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "launchUrl": "swagger",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "applicationUrl": "https://localhost:51807;http://localhost:51808"
+    }
+  }
+}

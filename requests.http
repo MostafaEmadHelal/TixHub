@@ -1,0 +1,154 @@
+# Visual Studio / VS Code REST Client. Paste tokens and ids into the variables as you go.
+@host = http://localhost:51808
+@token = paste-token
+@venueId = paste-id
+@eventId = paste-id
+@seatId = paste-id
+@categoryId = paste-id
+@orderId = paste-id
+@ticketId = paste-id
+
+### US-1.1 register, then sign in
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{ "email": "user@test.local", "password": "Passw0rd!x" }
+
+###
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "admin@tixhub.local", "password": "Admin_12345!" }
+
+### US-1.2 grant a role (admin)
+PUT {{host}}/api/admin/users/user@test.local/roles/Organizer
+Authorization: Bearer {{token}}
+
+### US-2.1 venue
+POST {{host}}/api/venues
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Hall", "address": "1 Main", "capacity": 10 }
+
+### US-2.2 / 2.3 add and delete seats
+POST {{host}}/api/venues/{{venueId}}/seats
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+[ { "section": "A", "row": "1", "number": 1 } ]
+
+###
+DELETE {{host}}/api/venues/{{venueId}}/seats/{{seatId}}
+Authorization: Bearer {{token}}
+
+### US-3.1 create event (US-3.5 edit: PUT /api/events/{{eventId}} with the same body)
+POST {{host}}/api/events
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "venueId": "{{venueId}}", "title": "Show", "description": "d", "category": "music", "city": "Cairo", "startsAt": "2027-03-01T18:00:00Z", "endsAt": "2027-03-01T21:00:00Z" }
+
+### US-3.2 / 3.3 category with early-bird price
+POST {{host}}/api/events/{{eventId}}/categories
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "VIP", "price": 100, "earlyBirdPrice": 80, "earlyBirdEndsAt": "2027-01-01T00:00:00Z", "seatIds": ["{{seatId}}"] }
+
+###
+DELETE {{host}}/api/events/{{eventId}}/categories/{{categoryId}}
+Authorization: Bearer {{token}}
+
+### US-3.4 publish and open sales
+POST {{host}}/api/events/{{eventId}}/publish
+Authorization: Bearer {{token}}
+
+###
+POST {{host}}/api/events/{{eventId}}/sales
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "opensAt": "2026-12-25T00:00:00Z" }
+
+### US-1.3 assign gate staff
+POST {{host}}/api/events/{{eventId}}/staff
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "email": "gate@test.local" }
+
+### US-4.1 - 4.3 browse
+GET {{host}}/api/events?city=Cairo&category=music&page=1
+
+###
+GET {{host}}/api/events/{{eventId}}
+
+###
+GET {{host}}/api/events/{{eventId}}/seats
+
+### US-5.1 reserve
+POST {{host}}/api/events/{{eventId}}/reservations
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "seatIds": ["{{seatId}}"] }
+
+### US-6.1 / 6.2 pay
+POST {{host}}/api/orders/{{orderId}}/pay
+Authorization: Bearer {{token}}
+
+### US-5.2 / 7.1 my orders with time left
+GET {{host}}/api/orders/mine
+Authorization: Bearer {{token}}
+
+### US-5.3 release / US-8.1 cancel
+POST {{host}}/api/orders/{{orderId}}/cancel
+Authorization: Bearer {{token}}
+
+### US-7.2 / 7.3 tickets, QR, PDF
+GET {{host}}/api/orders/{{orderId}}/tickets
+Authorization: Bearer {{token}}
+
+###
+GET {{host}}/api/tickets/{{ticketId}}/qr
+Authorization: Bearer {{token}}
+
+###
+GET {{host}}/api/orders/{{orderId}}/pdf
+Authorization: Bearer {{token}}
+
+### US-9 cancel event and see progress
+POST {{host}}/api/events/{{eventId}}/cancel
+Authorization: Bearer {{token}}
+
+###
+GET {{host}}/api/events/{{eventId}}/cancellation
+Authorization: Bearer {{token}}
+
+### retry failed refunds
+POST {{host}}/api/events/{{eventId}}/cancellation/retry
+Authorization: Bearer {{token}}
+
+### gateway records (admin)
+GET {{host}}/api/sim/payments
+Authorization: Bearer {{token}}
+
+### US-10 join / leave waitlist
+POST {{host}}/api/events/{{eventId}}/waitlist
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "seatCount": 2 }
+
+###
+DELETE {{host}}/api/events/{{eventId}}/waitlist
+Authorization: Bearer {{token}}
+
+### US-11 sent emails (admin)
+GET {{host}}/api/sim/messages
+Authorization: Bearer {{token}}
+
+### US-12 dashboard
+GET {{host}}/api/events/{{eventId}}/dashboard
+Authorization: Bearer {{token}}
